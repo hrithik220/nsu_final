@@ -1,0 +1,21 @@
+{
+  "_note": "dma_metric_overlay rows carry only flags, not metric values. Keep the last known metered_consumption_kl, night_flow_kl_h and inflow_kl for the DMA, set data_quality_flags to include stale, and lower confidence. Do not show high certainty.",
+  "global_ingest_status": "degraded",
+  "sensors": [
+    { "sensor_id": "SNS-GUL-14A", "dma_id": "DMA-GUL-014", "feed_status": "stale", "last_live_at": "2025-12-01T14:32:00Z" },
+    { "sensor_id": "SNS-MDP-07B", "dma_id": "DMA-MDP-007", "feed_status": "offline", "last_live_at": "2025-12-01T10:05:00Z" },
+    { "sensor_id": "SNS-DHN-03", "dma_id": "DMA-DHN-003", "feed_status": "live", "last_live_at": "2025-12-01T18:00:00Z" }
+  ],
+  "dma_metric_overlay": [
+    {
+      "dma_id": "DMA-GUL-014",
+      "ts": "2025-12-01T18:00:00Z",
+      "data_quality_flags": ["stale", "estimated"]
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "ts": "2025-12-01T18:00:00Z",
+      "data_quality_flags": ["stale"]
+    }
+  ]
+}

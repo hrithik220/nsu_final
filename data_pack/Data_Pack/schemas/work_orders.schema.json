@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "work_orders",
+  "type": "object",
+  "required": ["wo_id", "dma_id", "opened_at", "type", "status"],
+  "properties": {
+    "wo_id": { "type": "string" },
+    "dma_id": { "type": "string" },
+    "opened_at": { "type": "string", "format": "date-time" },
+    "type": {
+      "description": "illegal_connection_review is a review category only. It is never a finding or verdict; do not present it as proof of illegal use (problem statement sections 3 and 15).",
+      "enum": ["suspected_leak", "meter_audit", "pressure_survey", "illegal_connection_review"] },
+    "status": { "enum": ["open", "assigned", "in_progress", "closed", "escalated"] },
+    "priority_hint": { "enum": ["low", "medium", "high"] },
+    "sla_hours_remaining": { "type": "number" },
+    "assignee_role": { "type": ["string", "null"] },
+    "closed_at": { "type": ["string", "null"], "format": "date-time" },
+    "resolution_code": { "type": ["string", "null"] },
+    "notes": { "type": ["string", "null"] }
+  }
+}

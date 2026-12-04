@@ -1,0 +1,9 @@
+﻿.venv/
+var/
+__pycache__/
+*.pyc
+.pytest_cache/
+_data_pack_extract/
+.env
+__MACOSX/
+Data_Pack.zip

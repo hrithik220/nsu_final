@@ -1,0 +1,6 @@
+site_id,name,site_type,dma_id,lat,lon
+SITE-001,Mohammadpur Community Clinic,clinic,DMA-GUL-014,23.7551,90.3695
+SITE-002,Beribadh Govt Primary School,school,DMA-GUL-014,23.7578,90.3672
+SITE-003,Dhanmondi Diagnostic Center,clinic,DMA-DHN-003,23.7450,90.3810
+SITE-004,Mirpur-10 High School,school,DMA-MDP-007,23.8075,90.3675
+SITE-005,Jatrabari General Hospital,hospital,DMA-JTR-002,23.7110,90.4420

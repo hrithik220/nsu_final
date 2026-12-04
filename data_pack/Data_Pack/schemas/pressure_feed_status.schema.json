@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pressure_feed_status",
+  "description": "Scenario C replay file.",
+  "type": "object",
+  "required": [
+    "global_ingest_status",
+    "sensors",
+    "dma_metric_overlay"
+  ],
+  "properties": {
+    "_note": {
+      "type": "string"
+    },
+    "global_ingest_status": {
+      "enum": [
+        "ok",
+        "degraded",
+        "down"
+      ]
+    },
+    "sensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sensor_id",
+          "dma_id",
+          "feed_status",
+          "last_live_at"
+        ],
+        "properties": {
+          "sensor_id": {
+            "type": "string"
+          },
+          "dma_id": {
+            "type": "string"
+          },
+          "feed_status": {
+            "enum": [
+              "live",
+              "stale",
+              "offline"
+            ]
+          },
+          "last_live_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "dma_metric_overlay": {
+      "type": "array",
+      "description": "Flags only. Keep last known metric values and their original timestamps; ts here is when the flags apply.",
+      "items": {
+        "type": "object",
+        "required": [
+          "dma_id",
+          "ts",
+          "data_quality_flags"
+        ],
+        "properties": {
+          "dma_id": {
+            "type": "string"
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "data_quality_flags": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ok",
+                "estimated",
+                "stale",
+                "interpolated",
+                "billing_batch"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

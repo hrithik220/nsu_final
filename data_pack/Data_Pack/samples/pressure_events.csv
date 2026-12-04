@@ -1,0 +1,4 @@
+event_id,dma_id,ts_start,ts_end,severity,pressure_kpa,sensor_id,feed_status
+PE-4401,DMA-GUL-014,2025-12-01T14:00:00Z,,medium,142,SNS-GUL-14A,live
+PE-4402,DMA-MDP-007,2025-11-30T18:00:00Z,2025-11-30T22:00:00Z,high,128,SNS-MDP-07B,live
+PE-4403,DMA-DHN-003,2025-11-30T08:00:00Z,2025-11-30T10:00:00Z,low,155,SNS-DHN-03,live

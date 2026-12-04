@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dma_master",
+  "type": "object",
+  "required": ["dma_id", "name", "zone_code", "centroid_lat", "centroid_lon"],
+  "properties": {
+    "dma_id": { "type": "string", "pattern": "^DMA-[A-Z]{3}-[0-9]{3}$" },
+    "name": { "type": "string" },
+    "zone_code": { "type": "string" },
+    "centroid_lat": { "type": "number" },
+    "centroid_lon": { "type": "number" },
+    "population_est": { "type": "integer", "minimum": 0 },
+    "pipe_km_est": { "type": "number", "minimum": 0 },
+    "parent_dma_id": { "type": ["string", "null"] }
+  }
+}

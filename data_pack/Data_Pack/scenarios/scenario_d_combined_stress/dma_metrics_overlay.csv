@@ -1,0 +1,3 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag
+DMA-MDP-007,2025-12-02T00:00:00Z,562.0,24.1,725.0,ok,physical_leak_onset
+DMA-MDP-007,2025-12-03T00:00:00Z,598.0,24.3,765.0,ok,heat_demand_surge

@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "dma_id": "DMA-GUL-014", "name": "Mohammadpur Beribadh" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[90.366, 23.754], [90.371, 23.754], [90.371, 23.759], [90.366, 23.759], [90.366, 23.754]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "dma_id": "DMA-MDP-007", "name": "Mirpur-10 Block A" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[90.366, 23.805], [90.371, 23.805], [90.371, 23.810], [90.366, 23.810], [90.366, 23.805]]]
+      }
+    }
+  ]
+}

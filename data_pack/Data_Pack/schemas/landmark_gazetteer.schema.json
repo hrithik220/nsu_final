@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "landmark_gazetteer",
+  "description": "Landmark/alias to DMA lookup for reports with no dma_id_hint. In CSV, aliases is pipe-separated (Bangla, English, Banglish). Matching is a starting point: ambiguous text still needs review.",
+  "type": "object",
+  "required": [
+    "landmark_id",
+    "landmark",
+    "aliases",
+    "dma_id",
+    "lat",
+    "lon"
+  ],
+  "properties": {
+    "landmark_id": {
+      "type": "string"
+    },
+    "landmark": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "string"
+    },
+    "dma_id": {
+      "type": "string",
+      "pattern": "^DMA-[A-Z]{3}-[0-9]{3}$"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lon": {
+      "type": "number"
+    }
+  }
+}

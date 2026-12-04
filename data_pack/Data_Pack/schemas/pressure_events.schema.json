@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pressure_events",
+  "type": "object",
+  "required": ["event_id", "dma_id", "ts_start", "severity", "pressure_kpa"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "dma_id": { "type": "string" },
+    "ts_start": { "type": "string", "format": "date-time" },
+    "ts_end": { "type": ["string", "null"], "format": "date-time" },
+    "severity": { "enum": ["low", "medium", "high"] },
+    "pressure_kpa": { "type": "number" },
+    "sensor_id": { "type": "string" },
+    "feed_status": { "enum": ["live", "stale", "offline"] }
+  }
+}

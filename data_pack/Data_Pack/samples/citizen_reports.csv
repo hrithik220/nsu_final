@@ -1,0 +1,6 @@
+report_id,ts,channel,text,language,landmark,dma_id_hint,lat,lon,duplicate_of
+RPT-1001,2025-12-01T16:05:00Z,social,মোহাম্মদপুর বেড়িবাধে পানির চাপ খুব কম,bn,Beribadh,DMA-GUL-014,23.7568,90.3685,
+RPT-1002,2025-12-01T16:12:00Z,app,Low pressure near Beribadh WASA line,en,Beribadh,DMA-GUL-014,23.7560,90.3690,
+RPT-1003,2025-12-01T16:14:00Z,social,বেড়িবাধে পানি আসে না পুরো রাত,mixed,Beribadh,DMA-GUL-014,,,RPT-1001
+RPT-1010,2025-11-30T09:00:00Z,call_center,Mirpur 10 e shower e pani kom,en,Mirpur-10,DMA-MDP-007,23.8069,90.3680,
+RPT-1020,2025-11-28T11:30:00Z,ward_booth,Dhanmondi road e matro trickle,en,Dhanmondi 27,DMA-DHN-003,23.7465,90.3820,

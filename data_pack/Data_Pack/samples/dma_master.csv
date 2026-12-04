@@ -1,0 +1,9 @@
+dma_id,name,zone_code,centroid_lat,centroid_lon,population_est,pipe_km_est,parent_dma_id
+DMA-GUL-014,Mohammadpur Beribadh,GUL,23.7563,90.3689,42000,18.2,
+DMA-DHN-003,Dhanmondi Rd 27 West,DHN,23.7461,90.3824,31000,12.4,
+DMA-MDP-007,Mirpur-10 Block A,MDP,23.8066,90.3683,55000,22.0,
+DMA-UTT-011,Uttara Sector 7,UTT,23.8748,90.3985,38000,15.1,
+DMA-JTR-002,Jatrabari Kadamtali,JTR,23.7102,90.4431,47000,19.6,
+DMA-BRD-005,Johnson Road,BRD,23.7240,90.4112,29000,11.0,
+DMA-MOT-012,Motijheel Commercial,MOT,23.7308,90.4175,12000,8.3,
+DMA-MDP-019,Mirpur-12 Pallabi,MDP,23.8221,90.3567,61000,24.5,

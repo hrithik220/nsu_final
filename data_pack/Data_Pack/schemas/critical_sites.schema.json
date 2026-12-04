@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "critical_sites",
+  "type": "object",
+  "required": ["site_id", "name", "site_type", "dma_id", "lat", "lon"],
+  "properties": {
+    "site_id": { "type": "string" },
+    "name": { "type": "string" },
+    "site_type": { "enum": ["school", "clinic", "hospital", "other"] },
+    "dma_id": { "type": "string" },
+    "lat": { "type": "number" },
+    "lon": { "type": "number" }
+  }
+}

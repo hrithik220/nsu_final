@@ -1,0 +1,7 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag
+DMA-GUL-014,2025-12-02T00:00:00Z,-50.0,18.9,745.0,ok,
+DMA-GUL-014,not-a-timestamp,707.0,18.9,745.0,ok,
+DMA-XXX-999,2025-12-02T00:00:00Z,707.0,18.9,745.0,ok,
+DMA-DHN-003,2025-12-02T00:00:00Z,382.5,12.4,392.0,unknown_flag,
+DMA-MDP-007,2025-12-02T00:00:00Z,abc,23.4,715.0,ok,
+,2025-12-02T00:00:00Z,400.0,15.0,410.0,ok,

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "work_order_update",
+  "description": "Scenario E partial update. Merge into the existing work order by wo_id; keep unchanged fields (such as assignee_role) and record the change in the audit history.",
+  "type": "object",
+  "required": [
+    "wo_id",
+    "status"
+  ],
+  "properties": {
+    "wo_id": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "assigned",
+        "in_progress",
+        "closed",
+        "escalated"
+      ]
+    },
+    "closed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "resolution_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

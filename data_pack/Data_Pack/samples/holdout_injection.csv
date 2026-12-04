@@ -1,0 +1,3 @@
+dma_id,ts,night_flow_kl_h,ground_truth_tag,notes_for_team_validation
+DMA-BRD-005,2025-12-02T00:00:00Z,14.2,physical_leak_onset,Inject after load for self-test
+DMA-UTT-011,2025-12-02T00:00:00Z,11.1,ok,Negative control

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dma_metrics",
+  "type": "object",
+  "required": ["dma_id", "ts", "metered_consumption_kl", "night_flow_kl_h", "data_quality_flags"],
+  "properties": {
+    "dma_id": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "metered_consumption_kl": { "type": "number", "minimum": 0 },
+    "night_flow_kl_h": { "type": "number", "minimum": 0 },
+    "inflow_kl": { "type": "number", "minimum": 0 },
+    "data_quality_flags": {
+      "description": "In CSV files this is one token (ok) or pipe-separated tokens (stale|estimated). Split on | to build this array on ingest.",
+      "type": "array",
+      "items": { "enum": ["ok", "estimated", "stale", "interpolated", "billing_batch"] }
+    },
+    "ground_truth_tag": { "type": ["string", "null"], "description": "Team validation only; not for inference" }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "citizen_reports",
+  "type": "object",
+  "required": ["report_id", "ts", "channel", "text", "language"],
+  "properties": {
+    "report_id": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "channel": { "enum": ["app", "call_center", "social", "ward_booth"] },
+    "text": { "type": "string", "maxLength": 2000 },
+    "language": { "enum": ["bn", "en", "mixed"] },
+    "landmark": { "type": ["string", "null"] },
+    "dma_id_hint": { "type": ["string", "null"] },
+    "lat": { "type": ["number", "null"] },
+    "lon": { "type": ["number", "null"] },
+    "duplicate_of": { "type": ["string", "null"] }
+  }
+}

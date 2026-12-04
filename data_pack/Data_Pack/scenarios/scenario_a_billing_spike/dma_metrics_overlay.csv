@@ -1,0 +1,2 @@
+dma_id,ts,metered_consumption_kl,night_flow_kl_h,inflow_kl,data_quality_flags,ground_truth_tag
+DMA-JTR-002,2025-12-02T00:00:00Z,612.0,14.1,462.0,billing_batch,billing_batch_artifact

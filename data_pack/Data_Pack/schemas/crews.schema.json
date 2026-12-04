@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "crews",
+  "description": "Crew availability for ranking under crew limits. CSV; timestamps UTC.",
+  "type": "object",
+  "required": [
+    "crew_id",
+    "crew_name",
+    "crew_type",
+    "shift",
+    "shift_start",
+    "shift_end",
+    "status"
+  ],
+  "properties": {
+    "crew_id": {
+      "type": "string"
+    },
+    "crew_name": {
+      "type": "string"
+    },
+    "crew_type": {
+      "enum": [
+        "acoustic_survey",
+        "excavation_repair",
+        "pressure_survey",
+        "meter_audit"
+      ]
+    },
+    "assignee_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Matches work_orders.assignee_role where a work order is assigned to this crew role."
+    },
+    "shift": {
+      "enum": [
+        "day",
+        "night"
+      ]
+    },
+    "shift_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "shift_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "busy",
+        "off_shift"
+      ]
+    },
+    "base_zone_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "max_jobs_per_shift": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

@@ -1,0 +1,9 @@
+landmark_id,landmark,aliases,dma_id,lat,lon
+LM-001,Beribadh,বেড়িবাঁধ|বেড়িবাধ|Beribadh|Beri Bandh|Beribandh|মোহাম্মদপুর|Mohammadpur,DMA-GUL-014,23.7563,90.3689
+LM-002,Dhanmondi 27,ধানমন্ডি ২৭|ধানমন্ডি 27|Dhanmondi 27|Dhanmondi Road 27|Dhanmondi|ধানমন্ডি,DMA-DHN-003,23.7461,90.3824
+LM-003,Mirpur-10,মিরপুর ১০|মিরপুর-১০|Mirpur 10|Mirpur-10,DMA-MDP-007,23.8066,90.3683
+LM-004,Jatrabari,যাত্রাবাড়ী|কদমতলী|Jatrabari|Kadamtali,DMA-JTR-002,23.7102,90.4431
+LM-005,Uttara Sector 7,উত্তরা সেক্টর ৭|Uttara Sector 7|Uttara,DMA-UTT-011,23.8748,90.3985
+LM-006,Johnson Road,জনসন রোড|Johnson Road,DMA-BRD-005,23.7240,90.4112
+LM-007,Motijheel,মতিঝিল|Motijheel,DMA-MOT-012,23.7308,90.4175
+LM-008,Mirpur-12,মিরপুর ১২|মিরপুর-১২|পল্লবী|Mirpur 12|Pallabi,DMA-MDP-019,23.8221,90.3567
