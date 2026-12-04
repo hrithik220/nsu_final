@@ -281,7 +281,9 @@ def rank_explanation(assessments: list[dict], top_n: int = 2) -> str:
                        ("confidence", "confidence")):
         diff = a[key] - b[key]
         if abs(diff) > 1e-9:
-            factors.append(f"{label} +{diff:.3f}")
+            # "+.3f" already emits the sign, so a negative gap reads "-0.076"
+            # rather than "+-0.076".
+            factors.append(f"{label} {diff:+.3f}")
     a_roles = a["roles"]
     b_roles = b["roles"]
     for role in ALL_ROLES:

@@ -73,7 +73,7 @@ application can never write to the source data.
 Open **CMD** (or PowerShell) and run:
 
 ```cmd
-cd /d C:\Users\Hp\Downloads\NSU_FINAL
+cd /d %CD%
 
 :: 1. Create and activate a virtual environment
 python -m venv .venv
@@ -83,7 +83,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 :: 3. Make the package importable (src/ layout, not pip-installed)
-set PYTHONPATH=C:\Users\Hp\Downloads\NSU_FINAL\src
+set PYTHONPATH=%CD%\src
 
 :: 4. Start the operator console
 python -m uvicorn neuraflow.api:app --host 127.0.0.1 --port 8077
@@ -98,7 +98,7 @@ http://127.0.0.1:8077/
 PowerShell equivalent for step 3:
 
 ```powershell
-$env:PYTHONPATH="C:\Users\Hp\Downloads\NSU_FINAL\src"
+$env:PYTHONPATH="$PWD\src"
 ```
 
 > **First start takes a few seconds.** The application creates its SQLite
@@ -130,7 +130,7 @@ This is the **extracted** form of `Data_Pack.zip` (29 real data files; the
 ### 4.2 Extracting it (Windows CMD)
 
 ```cmd
-cd /d C:\Users\Hp\Downloads\NSU_FINAL
+cd /d %CD%
 powershell -NoProfile -Command "Expand-Archive -Path '.\Data_Pack.zip' -DestinationPath '.\data_pack' -Force"
 ```
 
@@ -274,8 +274,8 @@ the overlay contributes flags only, never invented sensor values.
 ### 7.2 From the command line
 
 ```cmd
-cd /d C:\Users\Hp\Downloads\NSU_FINAL
-set PYTHONPATH=C:\Users\Hp\Downloads\NSU_FINAL\src
+cd /d %CD%
+set PYTHONPATH=%CD%\src
 
 python -m neuraflow.cli scenario B
 python -m neuraflow.cli scenario C
@@ -309,9 +309,9 @@ curl -X POST http://127.0.0.1:8077/api/scenarios/reset
 ## 8. Running the tests
 
 ```cmd
-cd /d C:\Users\Hp\Downloads\NSU_FINAL
+cd /d %CD%
 .venv\Scripts\activate
-set PYTHONPATH=C:\Users\Hp\Downloads\NSU_FINAL\src
+set PYTHONPATH=%CD%\src
 python -m pytest tests/ -v
 ```
 
@@ -334,7 +334,7 @@ python -m pytest tests/test_api.py -v
 ## 9. Demonstrating invalid-row rejection
 
 ```cmd
-python -m neuraflow.cli --db C:\Users\Hp\Downloads\NSU_FINAL\var\neuraflow.db ingest-invalid
+python -m neuraflow.cli --db %CD%\var\neuraflow.db ingest-invalid
 ```
 
 > `--db` is a global option and must come **before** the subcommand.
