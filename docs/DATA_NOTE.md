@@ -20,7 +20,7 @@ The starter data has too little history for a baseline, so we generated extra hi
 | Reproducible | Yes. Global seed 20261201, per-DMA seeds derived from it |
 
 Generator rules (see `src/neuraflow/history.py`):
-1. Each DMA gets its own profile from its own real rows: median consumption (billing_batch rows excluded), median night flow (leak-tagged rows excluded), median inflow.
+1. Each DMA gets its own profile from its own real rows: median consumption (billing_batch rows excluded), quietest observed night flow (lowest real night-flow value, used as the pre-onset level; no label is read), median inflow.
 2. Weekday factor 0.92, weekend factor 1.04.
 3. Random noise: multiplicative, sigma 1.5%.
 4. Slow leak drift of 1.2% per day, only where the source data shows an observed onset.
