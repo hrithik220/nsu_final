@@ -21,7 +21,8 @@ Generation model (documented assumptions)
 For each DMA we derive a "pre-onset" profile from the DMA's own real rows:
   * `level_cons` = median metered consumption of real rows without a
     `billing_batch` flag
-  * `level_nf`   = median night flow of real rows without a leak tag
+  * `level_nf`   = median night flow of real rows that are not part of an
+    observed leak rise
   * `level_inflow` = median inflow of real rows
 Then for each day in the historical window we apply:
   * weekday/weekend factor (weekend consumption is typically higher)
@@ -29,6 +30,8 @@ Then for each day in the historical window we apply:
   * a linear ramp ONLY for the portion of the window that precedes a real
     observed leak onset, so the generated series is consistent with the
     observed onset trend.
+The onset is detected from the OBSERVED night-flow series alone; no
+ground-truth tag is read anywhere in this module.
 Inflow is generated as consumption + a stable apparent-loss offset so that
 generated rows satisfy the README invariant `night_flow < inflow/24`.
 """
@@ -74,7 +77,6 @@ class GeneratedRow:
             "night_flow_kl_h": f"{self.night_flow_kl_h:.3f}",
             "inflow_kl": f"{self.inflow_kl:.3f}",
             "data_quality_flags": self.data_quality_flags,
-            "ground_truth_tag": "",  # never generated
         }
 
 
@@ -157,16 +159,10 @@ class HistoryExtender:
         }
 
     def _observed_onset(self, dma_id: str) -> datetime | None:
-        """First timestamp at which the source data evidences a leak onset."""
-        rows = self.db.query(
-            "SELECT m.ts FROM dma_metrics m JOIN validation_truth v"
-            " ON v.row_uid = m.row_uid WHERE m.dma_id=? AND m.is_generated=0"
-            " AND v.ground_truth_tag='physical_leak_onset' ORDER BY m.ts LIMIT 1",
-            (dma_id,),
-        )
-        if rows:
-            return datetime.fromisoformat(rows[0]["ts"].replace("Z", "+00:00"))
-        # Fall back to an observed rise in night flow (no tag needed).
+        """First timestamp at which the OBSERVED data evidences a leak onset.
+
+        Derived only from real observed rows - no ground-truth tag is read.
+        """
         all_rows = self.db.query(
             "SELECT ts, night_flow_kl_h FROM dma_metrics WHERE dma_id=? AND is_generated=0"
             " ORDER BY ts", (dma_id,),
