@@ -173,7 +173,23 @@ class FusionEngine:
         physical_strong = physical_hot >= 2
         physical_weak = physical_hot == 1
 
-        if physical_hot >= 2:
+        # Hydraulic evidence can only CORROBORATE when the pressure feed was
+        # actually assessed. A stale/offline feed, or a verdict that says the
+        # hydraulic state is unknown / cannot be assessed, is an ABSENCE of
+        # evidence - it must never be read as independent corroboration.
+        hydraulic_assessed = True
+        if hydraulic is not None:
+            if hydraulic.evidence.get("feed_status") in ("stale", "offline"):
+                hydraulic_assessed = False
+            elif "unknown" in hydraulic.verdict.lower():
+                hydraulic_assessed = False
+        # A hot count of 2 that relies on unassessable hydraulic evidence is
+        # really a count of 1: only the temporal signal is actually live.
+        corroborating_signals = physical_hot
+        if not hydraulic_assessed and role_strength[ROLE_HYDRAULIC] >= 0.25:
+            corroborating_signals -= 1
+
+        if corroborating_signals >= 2:
             agreement.append(
                 "Temporal and hydraulic signals independently indicate an abnormality")
             applied_rules.append("R1_AGREEMENT")
@@ -194,8 +210,15 @@ class FusionEngine:
                 "Physical anomaly present with no citizen reports - silent leak "
                 "or sensor-side pattern")
         elif not human_hot and physical_strong:
-            agreement.append(
-                "Temporal and hydraulic signals independently indicate an abnormality")
+            if corroborating_signals >= 2:
+                agreement.append(
+                    "Temporal and hydraulic signals independently indicate an abnormality")
+            else:
+                # The second physical signal is unassessable (stale/offline
+                # feed): it cannot be claimed as independent corroboration.
+                disagreement.append(
+                    "Only one physical signal is corroborated - the other physical "
+                    "feed is degraded and cannot be assessed")
 
         # --- 3. billing artifact --------------------------------------------
         artifact = bool(temporal and temporal.evidence.get("billing_artifact_detected"))
@@ -280,7 +303,8 @@ class FusionEngine:
 
         # --- 8. recommended action -------------------------------------------
         recommended_action, action_alts = self._recommend(
-            dma_id, roles, artifact, feed_degraded, demand_surge, physical_hot, human_hot)
+            dma_id, roles, artifact, feed_degraded, demand_surge, physical_hot, human_hot,
+            corroborating_signals)
         alternatives.extend(action_alts)
         # Deduplicate alternatives while preserving order.
         seen = set()
@@ -326,7 +350,8 @@ class FusionEngine:
     # -- action selection ----------------------------------------------------
     def _recommend(self, dma_id: str, roles: dict[str, RoleResult], artifact: bool,
                    feed_degraded: bool, demand_surge: bool,
-                   physical_hot: int, human_hot: bool) -> tuple[str, list[str]]:
+                   physical_hot: int, human_hot: bool,
+                   corroborating_signals: int = 0) -> tuple[str, list[str]]:
         """Pick a safe next step. NEVER an autonomous physical action."""
         alternatives: list[str] = []
         if artifact:
@@ -351,8 +376,14 @@ class FusionEngine:
         if physical_hot >= 2:
             alternatives.append("Night acoustic survey to localise the loss")
             alternatives.append("Section off the suspect DMA for a controlled test")
-            return ("Night acoustic survey - physical signals agree; verify before "
-                    "any excavation", alternatives)
+            if corroborating_signals >= 2:
+                return ("Night acoustic survey - physical signals agree; verify before "
+                        "any excavation", alternatives)
+            # Only one physical signal is actually corroborated: the other is
+            # unassessable (stale/offline feed), so do not claim agreement.
+            return ("Night acoustic survey - one physical signal only; the other "
+                    "physical feed is degraded, verify before any excavation",
+                    alternatives)
 
         if physical_hot == 1 and human_hot:
             alternatives.append("Targeted acoustic survey of the reported cluster area")

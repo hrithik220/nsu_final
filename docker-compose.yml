@@ -1,0 +1,52 @@
+# NeuraFlow - Water Loss & Leak Prioritization Command Platform
+#
+# NOTE ON VERIFICATION: this compose file was authored but NOT executed, because
+# Docker is not installed on the development machine. The verified startup path
+# is the native Python one documented in README.md. See docs/DEPLOYMENT.md.
+#
+# Usage:
+#   docker compose up --build
+#   open http://127.0.0.1:8077/
+#
+# No secrets are baked into the image. Every setting below has a safe default
+# and can be overridden by a .env file that is NOT committed.
+
+services:
+  neuraflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: neuraflow:1.0.0
+    container_name: neuraflow
+    ports:
+      - "8077:8077"
+    environment:
+      PYTHONPATH: /app/src
+      NEURAFLOW_DATA_PACK: /app/data_pack/Data_Pack
+      NEURAFLOW_VAR_DIR: /app/var
+      NEURAFLOW_LOG_LEVEL: ${NEURAFLOW_LOG_LEVEL:-INFO}
+      # No credentials are required or embedded by this application.
+      NEURAFLOW_DB: /app/var/neuraflow.db
+    volumes:
+      # Data pack is mounted read-only: the application never writes to it.
+      - ./data_pack:/app/data_pack:ro
+      # Application state (SQLite database, scenario databases, logs).
+      - neuraflow_state:/app/var
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import httpx,sys; sys.exit(0 if httpx.get('http://127.0.0.1:8077/health', timeout=4).status_code==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    # CPU-only, modest footprint: the platform is designed for a single
+    # CPU-only machine (the competition constraint).
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+
+volumes:
+  neuraflow_state:

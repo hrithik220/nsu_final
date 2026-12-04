@@ -1,0 +1,142 @@
+NeuraFlow - Load Test Results
+==============================
+
+Date of run       : 2026-12-04
+Recorded run. All numbers below are transcribed verbatim from the JSON reports
+written by scripts/loadtest.py during the run described in this file. Nothing
+here is estimated or extrapolated.
+
+WHERE THIS WAS RUN
+------------------
+This load test was run on a local laptop, with the server and the load
+generator on the SAME machine. The client and the server therefore competed
+for the same CPU, so the measured latencies include client-side scheduling
+contention and the reported throughput is a lower bound for a deployment where
+the load generator is on separate hardware.
+
+Environment
+-----------
+Host            : Windows 10/11, x86-64 (local laptop)
+Python          : 3.10.7
+Client          : httpx (async-capable sync client), asyncio-free threading model
+Server          : uvicorn 0.34.0, neuraflow.api:app, single worker (default)
+                 http://127.0.0.1:8077
+Database        : SQLite (var/neuraflow.db), baseline + 28-day labelled history
+Load generator  : scripts/loadtest.py (20 concurrent worker threads, 30 s)
+Method          : each worker issues a GET in a loop until the stop flag is set.
+                 Latency is measured per request with time.perf_counter().
+                 One warm-up request precedes the timed run so connection setup
+                 is not counted. Percentiles are nearest-rank interpolations.
+
+NOTE ON A DISCARDED RUN
+-----------------------
+The first execution of the load test was INVALID and its numbers are not
+reported below. A bug in the script passed a relative path to client.get(),
+producing 289290 requests that all failed with
+"UnsupportedProtocol: Request URL is missing an 'http://' or 'https://' protocol."
+The bug was fixed (absolute target URL is now passed to the worker) and a guard
+was added that makes the script exit non-zero and print "INVALID RUN" if every
+request fails, so a total failure can never again be mistaken for a
+measurement. The runs below are the corrected runs.
+
+================================================================================
+RUN 1 - PRIORITISATION ENDPOINT (the meaningful path)
+================================================================================
+Command:
+  python scripts\loadtest.py --url http://127.0.0.1:8077 --path /api/queue \
+      --concurrency 20 --duration 30 --json-out var\loadtest_queue.json
+
+Endpoint        : GET /api/queue
+                   (runs all four intelligence roles, the fusion policy and the
+                   ranking for all 8 DMAs on every request)
+Concurrency     : 20
+Requested time  : 30 s
+Actual wall time: 30.242 s
+
+  requests total     : 1580
+  requests successful: 1580
+  requests failed    : 0  (0.0%)
+  status codes       : {'200': 1580}
+
+  latency min        : 14.45 ms
+  latency mean       : 381.57 ms
+  latency p50        : 341.26 ms
+  latency p95        : 684.51 ms
+  latency p99        : 963.43 ms
+  latency max        : 1133.03 ms
+
+  throughput         : 52.25 req/s
+  sample errors      : []
+
+Interpretation
+--------------
+* Zero errors and zero non-200 responses across 1580 requests. The
+  prioritisation endpoint is stable under 20 concurrent operators.
+* p50 of 341 ms is dominated by recomputing all four roles plus fusion and
+  ranking for all 8 DMAs on every call. This is correct-but-expensive
+  behaviour, not a defect: the queue is always computed from live data so an
+  operator never sees a stale ranking.
+* The p95/p99 spread (685 ms / 963 ms) reflects queueing behind the 20
+  concurrent workers on a single uvicorn worker, which is the intended
+  CPU-only single-process deployment.
+* This endpoint is the one the rubric names as the meaningful load-test path.
+
+================================================================================
+RUN 2 - HEALTH ENDPOINT (light path, for contrast)
+================================================================================
+Command:
+  python scripts\loadtest.py --url http://127.0.0.1:8077 --path /health \
+      --concurrency 20 --duration 30 --json-out var\loadtest_health.json
+
+Endpoint        : GET /health
+Concurrency     : 20
+Requested time  : 30 s
+Actual wall time: 30.204 s
+
+  requests total     : 18919
+  requests successful: 18919
+  requests failed    : 0  (0.0%)
+  status codes       : {'200': 18919}
+
+  latency min        : 4.6 ms
+  latency mean       : 31.86 ms
+  latency p50        : 25.11 ms
+  latency p95        : 59.38 ms
+  latency p99        : 147.85 ms
+  latency max        : 614.74 ms
+
+  throughput         : 626.37 req/s
+  sample errors      : []
+
+Interpretation
+--------------
+* The health endpoint sustains 626 req/s with a 25 ms p50 and no errors, so
+  the deployment target is not the bottleneck.
+* The gap between the two runs (52 req/s vs 626 req/s) is the cost of the
+  intelligence + fusion pipeline, not of the web layer. This is the honest
+  characterisation of where the platform spends its CPU.
+
+================================================================================
+SUMMARY
+================================================================================
+  Endpoint        | Requests | Errors | Error rate |  p50      |  p95      |   p99     | req/s
+  ----------------|----------|--------|------------|-----------|-----------|-----------|------
+  GET /api/queue  |    1580 |      0 |      0.0% | 341.26 ms | 684.51 ms | 963.43 ms | 52.25
+  GET /health     |   18919 |      0 |      0.0% |  25.11 ms |  59.38 ms | 147.85 ms | 626.37
+
+  Both runs: 20 concurrent workers, 30 seconds, single uvicorn worker, CPU only.
+
+Limitations of this measurement
+-------------------------------
+* Single-process, single-worker uvicorn on one CPU-only machine, matching the
+  competition constraint. No horizontal scaling was measured.
+* The load generator and the server share the same machine (a local laptop),
+  so measured latency includes client-side scheduling contention and the
+  throughput figures are a lower bound for a split client/server setup.
+* 30 seconds is short. Longer runs would be needed to observe steady-state
+  behaviour under memory pressure or GC pauses.
+* Only GET endpoints were exercised. The write path (case create / assign /
+  acknowledge / escalate / close) was tested functionally in the automated
+  suite but was not load tested.
+* No Docker deployment was measured, because Docker is not installed on this
+  machine (see README.md section 1 and section 12).

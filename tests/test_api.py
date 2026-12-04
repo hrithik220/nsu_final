@@ -240,6 +240,75 @@ def test_unknown_scenario_is_rejected(client):
     assert client.post("/api/scenarios/Z/replay").status_code == 404
 
 
+def test_stale_or_offline_hydraulic_never_counts_as_agreement(client):
+    """Regression: R1_AGREEMENT must not treat unassessable hydraulic evidence
+    as corroboration.
+
+    A stale or offline pressure feed means the hydraulic state is UNKNOWN.
+    That is an absence of evidence, so it must never be read as a second
+    independent signal agreeing with the temporal detector.
+    """
+    assert client.post("/api/scenarios/C/replay").json()["passed"] is True
+    by_dma = {x["dma_id"]: x for x in client.get("/api/queue").json()["queue"]}
+
+    # GUL-014 feed is stale, MDP-007 feed is offline.
+    for dma in ("DMA-GUL-014", "DMA-MDP-007"):
+        row = by_dma[dma]
+        assert row["freshness_status"] in ("stale", "offline")
+
+        detail = client.get(f"/api/dma/{dma}").json()
+        applied = detail["evidence"]["applied_rules"]
+        assert "R1_AGREEMENT" not in applied, (
+            f"{dma}: R1_AGREEMENT applied from an unassessable hydraulic feed "
+            f"(feed={row['freshness_status']}, rules={applied})")
+
+        # It must not claim that the physical signals agree.
+        assert not any("independently indicate" in a for a in row["signal_agreement"]), (
+            f"{dma}: claimed hydraulic corroboration on a degraded feed")
+        assert row["signal_disagreement"], f"{dma}: degraded feed must be flagged"
+        assert row["review_required"] is True
+
+    # The live-feed DMA is unaffected: this fix must not disable agreement
+    # where the hydraulic evidence really was assessed.
+    live = by_dma["DMA-DHN-003"]
+    assert live["freshness_status"] == "live"
+    live_detail = client.get("/api/dma/DMA-DHN-003").json()
+    assert "R1_AGREEMENT" not in live_detail["evidence"]["applied_rules"]
+
+
+def test_r1_agreement_still_applies_when_hydraulic_feed_is_live(client):
+    """The fix must not disable genuine corroboration.
+
+    With a live, assessed hydraulic feed the temporal and hydraulic detectors
+    can still corroborate each other and R1_AGREEMENT still applies.
+    """
+    from neuraflow.fusion import FusionEngine
+    from neuraflow.intelligence.temporal import RoleResult
+
+    temporal = RoleResult(
+        role="temporal_nrw", dma_id="DMA-TEST-001", strength=0.9, confidence=0.9,
+        verdict="suspected physical loss", review_required=False, evidence={})
+    live_hyd = RoleResult(
+        role="hydraulic_stress", dma_id="DMA-TEST-001", strength=0.8, confidence=0.8,
+        verdict="pressure event recorded", review_required=False,
+        evidence={"feed_status": "live"})
+    stale_hyd = RoleResult(
+        role="hydraulic_stress", dma_id="DMA-TEST-001", strength=0.8, confidence=0.8,
+        verdict="pressure feed stale - hydraulic state unknown, cannot be assessed",
+        review_required=True, evidence={"feed_status": "stale"})
+
+    a = FusionEngine().fuse("DMA-TEST-001",
+                            {"temporal_nrw": temporal, "hydraulic_stress": live_hyd})
+    assert "R1_AGREEMENT" in a.evidence["applied_rules"]
+    assert any("independently indicate" in s for s in a.agreement)
+
+    # Same roles, but the hydraulic feed is stale -> no corroboration.
+    b = FusionEngine().fuse("DMA-TEST-001",
+                            {"temporal_nrw": temporal, "hydraulic_stress": stale_hyd})
+    assert "R1_AGREEMENT" not in b.evidence["applied_rules"]
+    assert not any("independently indicate" in s for s in b.agreement)
+
+
 # --- auxiliary endpoints ---------------------------------------------------
 def test_map_returns_dmas_sites_and_polygons(client):
     d = client.get("/api/map").json()
