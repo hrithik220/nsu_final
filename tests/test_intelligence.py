@@ -60,9 +60,29 @@ def test_temporal_detects_leak_and_flags_artifact(full_db: Database):
     dhn = role.analyse(ctxs["DMA-DHN-003"])
     assert gul.strength > 0.3
     assert "physical loss" in gul.verdict
-    assert dhn.evidence["billing_artifact_detected"] is True
-    # The artifact row must suppress the leak claim.
+    # DHN-003's billing_batch row is on 2025-11-30, but its latest real
+    # observation is 2025-12-01 (flags=ok, apparent loss 9.5). A historical
+    # artifact must stop flagging the DMA once a later clean observation has
+    # arrived, so the CURRENT state of DHN-003 is NOT an artifact.
+    assert dhn.evidence["latest_ts"] == "2025-12-01T00:00:00Z"
+    assert dhn.evidence["billing_artifact_detected"] is False
+    # ... and the leak claim must stay suppressed for the clean rows.
     assert dhn.strength < 0.25
+
+
+def test_temporal_flags_artifact_when_it_is_the_current_observation():
+    """The artifact must be flagged when the billing_batch row IS the latest."""
+    from neuraflow.intelligence.temporal import DetectorContext
+    ctx = DetectorContext(dma_id="D", real_rows=[
+        {"ts": "2025-11-29T00:00:00Z", "metered_consumption_kl": 381.0,
+         "night_flow_kl_h": 12.3, "inflow_kl": 391.2, "data_quality_flags": "ok"},
+        {"ts": "2025-11-30T00:00:00Z", "metered_consumption_kl": 520.8,
+         "night_flow_kl_h": 12.5, "inflow_kl": 391.5, "data_quality_flags": "billing_batch"},
+    ], baseline_rows=[])
+    res = TemporalRole().analyse(ctx)
+    assert res.evidence["billing_artifact_detected"] is True
+    assert res.strength < 0.25
+    assert "artifact" in res.verdict
 
 
 def test_temporal_baseline_uses_generated_history(full_db: Database):
@@ -215,11 +235,15 @@ def test_crew_capacity_is_enforced():
 
 
 def test_critical_site_type_weights_differ():
+    from datetime import datetime, timezone
     role = ImpactRole()
     base = dict(dma={"centroid_lat": 23.75, "centroid_lon": 90.37, "population_est": 1000},
-                work_orders=[], crews=[], existing_assignments={})
+                work_orders=[], crews=[], existing_assignments={},
+                action_time=datetime(2025, 12, 1, 18, 0, tzinfo=timezone.utc))
     hosp = role.analyse("D1", sites=[{"site_id": "S", "site_type": "hospital",
-                                      "lat": 23.7501, "lon": 90.3701, "name": "H"}], **base)
+                                      "dma_id": "D1", "lat": 23.7501, "lon": 90.3701,
+                                      "name": "H"}], **base)
     other = role.analyse("D2", sites=[{"site_id": "S", "site_type": "other",
-                                       "lat": 23.7501, "lon": 90.3701, "name": "O"}], **base)
+                                       "dma_id": "D2", "lat": 23.7501, "lon": 90.3701,
+                                       "name": "O"}], **base)
     assert hosp.strength > other.strength
