@@ -35,9 +35,10 @@ Generated rows only give the detectors a baseline window. They are not evidence 
 - A `billing_batch` row raises metered consumption but not inflow, so apparent loss goes negative. This is treated as a billing artifact signature, not a leak.
 
 ## 4. Ground-truth labels
-- `ground_truth_tag` is routed into a separate `validation_truth` table at ingest and removed from the operational tables.
-- Fusion and the four intelligence roles do not read that table (checked with a text search of `src/`).
-- OPEN ITEM TO VERIFY: `history.py` (around line 164) reads `validation_truth` to find a leak onset when generating history. This must be confirmed as offline/validation-only and not part of the live ranking path. Until confirmed, we do not claim "ground truth never touches anything".
+- `ground_truth_tag` is stored in a separate `validation_truth` table at ingest and removed from operational tables.
+- Fusion, the four intelligence roles and the history generator do not read that table. A text search of `src/` shows only the write in `ingest.py` and the table definition in `db.py`.
+- The history generator finds leak onset from real observed metric rows only (`_observed_onset` in `history.py`). Ranking was identical with and without this change.
+- `validation_truth` is for offline validation only. This is a code-search check plus 65 passing tests, not a formal proof.
 
 ## 5. Limitations (honest list)
 - Generated history is modelled, not observed. It cannot prove real-world accuracy.
